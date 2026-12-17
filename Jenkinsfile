@@ -37,12 +37,11 @@ pipeline {
             }
         }
 
-        stage('Docker Build') {
-            steps {
-                bat 'docker build -t %IMAGE_NAME%:%IMAGE_TAG% .'
-            }
-        }
-
+        stage('Push to Docker Hub') {
+    steps {
+        bat 'docker push v1gneshh/secondia:latest'
+    }
+}
         stage('Push to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(
