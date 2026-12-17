@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -37,30 +38,15 @@ pipeline {
             }
         }
 
-        stage('Push to Docker Hub') {
-    steps {
-        bat 'docker push v1gneshh/secondia:latest'
-    }
-}
+        stage('Docker Build') {
+            steps {
+                bat 'docker build -t %IMAGE_NAME%:%IMAGE_TAG% .'
+            }
+        }
+
         stage('Push to Docker Hub') {
             steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'dockerhub-credentials',
-                    usernameVariable: 'DOCKERHUB_USER',
-                    passwordVariable: 'DOCKERHUB_TOKEN'
-                )]) {
-                    bat '''
-                        @echo off
-                        echo %DOCKERHUB_TOKEN% | docker login -u %DOCKERHUB_USER% --password-stdin
-                        if errorlevel 1 exit /b 1
-                        docker push %IMAGE_NAME%:%IMAGE_TAG%
-                        if errorlevel 1 (
-                            docker logout
-                            exit /b 1
-                        )
-                        docker logout
-                    '''
-                }
+                bat 'docker push %IMAGE_NAME%:%IMAGE_TAG%'
             }
         }
     }
